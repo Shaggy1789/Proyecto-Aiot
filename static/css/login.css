@@ -1,0 +1,347 @@
+/* Estilo IoT - Minimalista con toques tecnológicos */
+:root {
+  --iot-primary: #2B7DE9;  /* Azul IoT */
+  --iot-secondary: #4CAF50; /* Verde conectado */
+  --iot-dark: #263238;      /* Fondo oscuro */
+  --iot-light: #ECEFF1;     /* Fondo claro */
+  --iot-gray: #90A4AE;      /* Texto secundario */
+  --iot-white: #FFFFFF;
+  --iot-error: #F44336;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Roboto', 'Segoe UI', sans-serif;
+}
+
+body {
+  background-color: var(--iot-light);
+  color: var(--iot-dark);
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-image: 
+    radial-gradient(circle at 75% 30%, rgba(43, 125, 233, 0.05) 0%, transparent 30%),
+    linear-gradient(to bottom, #ECEFF1, #E0E0E0);
+}
+
+.container {
+  width: 100%;
+  max-width: 400px;
+  padding: 20px;
+}
+
+.card {
+  background-color: var(--iot-white);
+  border-radius: 12px;
+  padding: 40px 30px;
+  box-shadow: 
+    0 4px 20px rgba(0, 0, 0, 0.08),
+    0 0 0 1px rgba(0, 0, 0, 0.02);
+  position: relative;
+  overflow: hidden;
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  background: linear-gradient(to bottom, var(--iot-primary), var(--iot-secondary));
+}
+
+.title {
+  text-align: center;
+  margin-bottom: 30px;
+  font-size: 1.8rem;
+  font-weight: 500;
+  color: var(--iot-dark);
+  position: relative;
+}
+
+.title::after {
+  content: "";
+  display: block;
+  width: 50px;
+  height: 3px;
+  background-color: var(--iot-primary);
+  margin: 10px auto 0;
+  border-radius: 3px;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-group label {
+  font-size: 0.9rem;
+  color: var(--iot-gray);
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+}
+
+/* Iconos IoT para labels */
+.form-group label::before {
+  content: "";
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-right: 8px;
+  background-size: contain;
+  background-repeat: no-repeat;
+}
+
+.form-group:nth-child(1) label::before {
+  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%2390A4AE"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>');
+}
+
+.form-group:nth-child(2) label::before {
+  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%2390A4AE"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>');
+}
+
+.form-group input {
+  background-color: var(--iot-light);
+  border: 1px solid #CFD8DC;
+  border-radius: 8px;
+  padding: 12px 15px;
+  color: var(--iot-dark);
+  font-size: 1rem;
+  transition: all 0.3s ease;
+  outline: none;
+}
+
+.form-group input:focus {
+  border-color: var(--iot-primary);
+  box-shadow: 0 0 0 2px rgba(43, 125, 233, 0.2);
+}
+
+.error-message {
+  color: var(--iot-error);
+  font-size: 0.8rem;
+  height: 16px;
+  display: none;
+}
+
+.btn {
+  padding: 14px 20px;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-primary {
+  background-color: var(--iot-primary);
+  color: var(--iot-white);
+}
+
+.btn-primary:hover {
+  background-color: #1A6BD6;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(43, 125, 233, 0.3);
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  color: var(--iot-gray);
+  font-size: 0.9rem;
+  margin: 10px 0;
+}
+
+.divider::before,
+.divider::after {
+  content: "";
+  flex: 1;
+  border-bottom: 1px solid #CFD8DC;
+}
+
+.divider::before {
+  margin-right: 15px;
+}
+
+.divider::after {
+  margin-left: 15px;
+}
+
+.btn-face {
+  background-color: transparent;
+  color: var(--iot-dark);
+  border: 1px solid #CFD8DC;
+}
+
+.btn-face:hover {
+  background-color: rgba(0, 0, 0, 0.02);
+  border-color: var(--iot-gray);
+}
+
+.icon {
+  font-size: 1.2rem;
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 30px;
+  text-align: center;
+}
+
+.link {
+  color: var(--iot-gray);
+  text-decoration: none;
+  font-size: 0.9rem;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.link:hover {
+  color: var(--iot-primary);
+}
+
+/* Modal IoT */
+.modal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(38, 50, 56, 0.9);
+  z-index: 1000;
+  justify-content: center;
+  align-items: center;
+}
+
+.modal-content {
+  background-color: var(--iot-white);
+  border-radius: 12px;
+  padding: 30px;
+  width: 90%;
+  max-width: 450px;
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.15);
+  position: relative;
+}
+
+.modal-content h2 {
+  text-align: center;
+  margin-bottom: 20px;
+  color: var(--iot-dark);
+  font-weight: 500;
+}
+
+#videoContainer {
+  position: relative;
+  width: 100%;
+  height: 250px;
+  background-color: #ECEFF1;
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border: 1px dashed #B0BEC5;
+}
+
+#video, #canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+#loading, #instructions {
+  text-align: center;
+  color: var(--iot-gray);
+  margin-bottom: 20px;
+  font-size: 0.9rem;
+}
+
+.modal-buttons {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+}
+
+.btn-secondary {
+  background-color: transparent;
+  color: var(--iot-gray);
+  border: 1px solid #CFD8DC;
+}
+
+.btn-secondary:hover {
+  background-color: rgba(0, 0, 0, 0.02);
+  border-color: var(--iot-gray);
+}
+
+/* Efecto de conexión IoT */
+.connection-status {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  display: flex;
+  align-items: center;
+  font-size: 0.8rem;
+  color: var(--iot-gray);
+}
+
+.connection-status::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--iot-secondary);
+  margin-right: 6px;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0% { opacity: 1; }
+  50% { opacity: 0.3; }
+  100% { opacity: 1; }
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .card {
+    padding: 30px 20px;
+  }
+  
+  .title {
+    font-size: 1.5rem;
+  }
+  
+  .btn {
+    padding: 12px 16px;
+  }
+  
+  .modal-content {
+    padding: 20px;
+  }
+  
+  #videoContainer {
+    height: 200px;
+  }
+}

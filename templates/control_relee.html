@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control de Relé Bluetooth</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/indexAdmin.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="control-panel">
+            <h2 class="text-center mb-4">Control de Relé Bluetooth</h2>
+            
+            <div class="device-info">
+                <h5>Información del Dispositivo</h5>
+                <p><strong>Nombre:</strong> <span id="device-name">ESP32-RELE</span></p>
+                <p><strong>MAC:</strong> <span id="device-mac">XX:XX:XX:XX:XX:XX</span></p>
+            </div>
+
+            <div id="connection-status" class="connection-status alert alert-warning">
+                Estado: No conectado
+            </div>
+
+            <div class="text-center mb-4">
+                <button id="btn-connect" class="btn btn-primary btn-control">
+                    Conectar
+                </button>
+                <button id="btn-disconnect" class="btn btn-secondary btn-control" disabled>
+                    Desconectar
+                </button>
+            </div>
+
+            <div class="text-center">
+                <h4 class="mb-3">Control del Relé</h4>
+                <div class="mb-3">
+                    <span id="rele-status" class="status-indicator status-off"></span>
+                    <span id="status-text">Relé: APAGADO</span>
+                </div>
+                <button id="btn-on" class="btn btn-success btn-control" disabled>
+                    Encender
+                </button>
+                <button id="btn-off" class="btn btn-danger btn-control" disabled>
+                    Apagar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const btnConnect = document.getElementById('btn-connect');
+        const btnDisconnect = document.getElementById('btn-disconnect');
+        const btnOn = document.getElementById('btn-on');
+        const btnOff = document.getElementById('btn-off');
+        const releStatus = document.getElementById('rele-status');
+        const statusText = document.getElementById('status-text');
+        const connectionStatus = document.getElementById('connection-status');
+        const deviceMac = document.getElementById('device-mac');
+
+        // Configuración (puedes cambiarla desde tu aplicación Flask)
+        const config = {
+            deviceName: "ESP32-RELE",
+            deviceMac: "F0:24:F9:45:97:66"  // Reemplaza con la MAC real
+        };
+
+        deviceMac.textContent = config.deviceMac;
+
+        // Función para resetear la conexión
+        function resetConnectionState() {
+            connectionStatus.className = 'connection-status alert alert-warning';
+            connectionStatus.textContent = 'Desconectado';
+            btnConnect.disabled = false;
+            btnDisconnect.disabled = true;
+            btnOn.disabled = true;
+            btnOff.disabled = true;
+            releStatus.className = 'status-indicator status-off';
+            statusText.textContent = 'Relé: APAGADO';
+        }
+
+        // Manejar conexión
+        btnConnect.addEventListener('click', async function() {
+            try {
+                connectionStatus.className = 'connection-status alert alert-info';
+                connectionStatus.textContent = 'Conectando...';
+
+                // Verificar conexión REAL con el backend
+                const response = await fetch('/verify-bt-connection', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ mac: config.deviceMac })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Error al conectar con el dispositivo');
+                }
+
+                const result = await response.json();
+                if (!result.connected) {
+                    throw new Error(result.message || 'Error en la conexión Bluetooth');
+                }
+
+                connectionStatus.className = 'connection-status alert alert-success';
+                connectionStatus.textContent = 'Conectado correctamente';
+
+                btnConnect.disabled = true;
+                btnDisconnect.disabled = false;
+                btnOn.disabled = false;
+                btnOff.disabled = false;
+
+            } catch (error) {
+                console.error('Error de conexión:', error);
+                connectionStatus.className = 'connection-status alert alert-danger';
+                connectionStatus.textContent = error.message;
+                resetConnectionState();
+            }
+        });
+
+        // Manejar desconexión
+        btnDisconnect.addEventListener('click', resetConnectionState);
+
+        // Control del relé
+        async function controlRelay(state) {
+            let originalText = statusText.textContent;
+            const activeButton = state === 'on' ? btnOn : btnOff;
+            const originalButtonHTML = activeButton.innerHTML;
+
+            try {
+                // Mostrar estado de carga
+                statusText.textContent = 'Enviando comando...';
+                activeButton.disabled = true;
+                activeButton.innerHTML = '<span class="spinner-border spinner-border-sm" role="status"></span> Procesando...';
+
+                const response = await fetch(`/control-rele/${state}`, {
+                    signal: AbortSignal.timeout(8000) // Timeout aumentado a 8 segundos
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    throw new Error(errorData.message || 'Error en la respuesta del servidor');
+                }
+
+                const data = await response.json();
+
+                if (data.status === 'success') {
+                    // Actualizar estado visual
+                    releStatus.className = `status-indicator status-${state}`;
+                    statusText.textContent = `Relé: ${state === 'on' ? 'ENCENDIDO' : 'APAGADO'}`;
+
+                    // Mostrar notificación
+                    const toast = new bootstrap.Toast(createToast(data.message, 'success'));
+                    toast.show();
+                } else {
+                    throw new Error(data.message || 'Error desconocido');
+                }
+            } catch (error) {
+                console.error('Error en controlRelay:', error);
+                statusText.textContent = originalText;
+
+                // Mostrar error específico
+                let errorMsg = error.message;
+                if (error.name === 'AbortError') {
+                    errorMsg = 'El servidor no respondió a tiempo';
+                } else if (error.message.includes('anulado') || error.message.includes('interrumpido')) {
+                    errorMsg = 'Conexión interrumpida. Por favor reconecte.';
+                }
+
+                const toast = new bootstrap.Toast(createToast(errorMsg, 'danger'));
+                toast.show();
+                resetConnectionState();
+            } finally {
+                // Restaurar estado del botón
+                activeButton.disabled = false;
+                activeButton.innerHTML = originalButtonHTML;
+            }
+        }
+
+        // Asignar event listeners a los botones de control
+        btnOn.addEventListener('click', () => controlRelay('on'));
+        btnOff.addEventListener('click', () => controlRelay('off'));
+
+        // Función para crear toasts de notificación
+        function createToast(message, type) {
+            const toastContainer = document.createElement('div');
+            toastContainer.innerHTML = `
+                <div class="position-fixed bottom-0 end-0 p-3">
+                    <div class="toast align-items-center text-white bg-${type} border-0" role="alert" aria-live="assertive" aria-atomic="true">
+                        <div class="d-flex">
+                            <div class="toast-body">
+                                ${message}
+                            </div>
+                            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(toastContainer);
+            return toastContainer.querySelector('.toast');
+        }
+    });
+    </script>
+</body>
+</html>

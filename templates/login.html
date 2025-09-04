@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureCar - Autenticación Biométrica</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/registro.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="security-container">
+        <div class="header">
+            <div class="logo">
+                <i class="fas fa-car-alt"></i>
+                <span>SecureCar</span>
+            </div>
+            <h1>Autenticación Biométrica</h1>
+            <p>Sistema de seguridad IoT para tu automóvil</p>
+        </div>
+
+        <div class="login-panel">
+            <div class="camera-feed">
+                <video id="video" width="400" height="300" autoplay></video>
+                <canvas id="canvas" width="400" height="300" style="display:none;"></canvas>
+                <div class="camera-overlay">
+                    <div class="scan-line"></div>
+                    <div class="instructions">
+                        <i class="fas fa-user-circle"></i>
+                        <p>Coloque su rostro en el área marcada</p>
+                    </div>
+                </div>
+            </div>
+
+            <form id="loginForm" class="security-form">
+                <div class="form-group">
+                    <label for="usuario">
+                        <i class="fas fa-user-shield"></i> Nombre de Usuario
+                    </label>
+                    <input type="text" id="usuario" name="usuario" required placeholder="Ingrese su usuario">
+                </div>
+
+                <div class="form-group">
+                    <label for="contra">
+                        <i class="fas fa-key"></i> Contraseña
+                    </label>
+                    <input type="password" id="contra" name="contra" required placeholder="Ingrese su contraseña">
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <i class="fas fa-fingerprint"></i> Verificación Facial
+                    </label>
+                    <div class="biometric-status">
+                        <div class="status-indicator"></div>
+                        <span>Esperando autenticación...</span>
+                    </div>
+                </div>
+
+                <div class="auth-options">
+                    <button type="button" onclick="loginWithCredentials()" class="btn-security">
+                        <i class="fas fa-sign-in-alt"></i> Iniciar Sesión
+                    </button>
+                    <button type="button" onclick="loginWithFace()" class="btn-face-auth">
+                        <i class="fas fa-user-check"></i> Solo Reconocimiento Facial
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="security-features">
+            <div class="feature">
+                <i class="fas fa-shield-alt"></i>
+                <h3>Autenticación Multifactor</h3>
+                <p>Combina credenciales y biometría para máxima seguridad</p>
+            </div>
+            <div class="feature">
+                <i class="fas fa-clock"></i>
+                <h3>Acceso Rápido</h3>
+                <p>Desbloqueo vehicular en menos de 2 segundos</p>
+            </div>
+            <div class="feature">
+                <i class="fas fa-bell"></i>
+                <h3>Notificaciones</h3>
+                <p>Alertas inmediatas de accesos no autorizados</p>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Sistema de Seguridad Vehicular IoT - SecureCar © 2023</p>
+            <div class="tech-icons">
+                <i class="fas fa-microchip"></i>
+                <i class="fas fa-wifi"></i>
+                <i class="fas fa-cloud"></i>
+                <i class="fas fa-robot"></i>
+            </div>
+        </div>
+    </div>
+
+    <div id="flashMessages"></div>
+
+    <script>
+        // Variables globales
+        async function loginWithCredentials() {
+            const username = document.getElementById('usuario').value.trim();
+            const password = document.getElementById('contra').value.trim();
+            
+            if (!username || !password) {
+                alert('Usuario y contraseña son requeridos');
+                return;
+            }
+        
+            const video = document.getElementById('video');
+            const canvas = document.getElementById('canvas');
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const faceImage = canvas.toDataURL('image/jpeg', 0.8).split(',')[1];
+        
+            try {
+                const response = await fetch('/login_page', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        usuario: username,
+                        contra: password,
+                        imageData: faceImage
+                    })
+                });
+        
+                const result = await response.json();
+        
+                if (result.success) {
+                    window.location.href = '/indexAdmin';
+                } else {
+                    alert(result.error || 'Error en autenticación');
+                }
+        
+            } catch (error) {
+                console.error('Error al conectar con el servidor', error);
+                alert('No se pudo completar el login. Intenta de nuevo.');
+            }
+        }
+
+        async function loginWithFace() {
+            const video = document.getElementById('video');
+            const canvas = document.getElementById('canvas');
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const faceImage = canvas.toDataURL('image/jpeg', 0.8).split(',')[1];
+        
+            try {
+                const response = await fetch('/login_page', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        facial_login: true,
+                        imageData: faceImage
+                    })
+                });
+        
+                const result = await response.json();
+        
+                if (result.success) {
+                    alert('¡Reconocimiento facial exitoso!');
+                    window.location.href = '/indexAdmin';
+                } else {
+                    alert(result.error || 'No se pudo autenticar el rostro');
+                }
+        
+            } catch (error) {
+                console.error('Error en autenticación facial:', error);
+                alert('Error al intentar reconocimiento facial.');
+            }
+        }
+        
+    </script>
+</body>
+</html>

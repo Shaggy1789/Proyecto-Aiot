@@ -1,0 +1,368 @@
+/* Estilos base */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Roboto', sans-serif;
+    background-color: #0a192f;
+    color: #e6f1ff;
+    line-height: 1.6;
+}
+
+.security-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+/* Header */
+.header {
+    text-align: center;
+    margin-bottom: 2rem;
+    padding: 1rem;
+    border-bottom: 1px solid #1e3a8a;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1rem;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 2rem;
+    color: #64ffda;
+}
+
+.logo i {
+    margin-right: 0.5rem;
+    font-size: 2.5rem;
+}
+
+.header h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.8rem;
+    margin-bottom: 0.5rem;
+    color: #ccd6f6;
+}
+
+.header p {
+    color: #8892b0;
+    font-size: 1.1rem;
+}
+
+/* Panel de registro */
+.registration-panel {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem;
+    justify-content: center;
+    margin-bottom: 3rem;
+}
+
+.camera-feed {
+    position: relative;
+    width: 400px;
+    height: 300px;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+    border: 2px solid #1e3a8a;
+}
+
+.camera-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.scan-line {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: rgba(100, 255, 218, 0.5);
+    animation: scan 3s linear infinite;
+    box-shadow: 0 0 10px #64ffda;
+}
+
+@keyframes scan {
+    0% { top: 0; }
+    100% { top: 100%; }
+}
+
+.instructions {
+    position: absolute;
+    bottom: 20px;
+    left: 0;
+    width: 100%;
+    text-align: center;
+    color: white;
+    background: rgba(0, 0, 0, 0.5);
+    padding: 10px;
+}
+
+.instructions i {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+    color: #64ffda;
+}
+
+/* Formulario */
+.security-form {
+    flex: 1;
+    min-width: 300px;
+    max-width: 500px;
+    background: #112240;
+    padding: 2rem;
+    border-radius: 8px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: #ccd6f6;
+    font-weight: 500;
+}
+
+.form-group label i {
+    margin-right: 0.5rem;
+    color: #64ffda;
+    width: 20px;
+    text-align: center;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 12px 15px;
+    background: #0a192f;
+    border: 1px solid #1e3a8a;
+    border-radius: 4px;
+    color: #e6f1ff;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: #64ffda;
+    box-shadow: 0 0 0 2px rgba(100, 255, 218, 0.2);
+}
+
+.password-strength {
+    margin-top: 0.5rem;
+    height: 5px;
+    background: #0a192f;
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+.strength-bar {
+    height: 100%;
+    width: 0;
+    transition: width 0.3s ease, background-color 0.3s ease;
+}
+
+.strength-text {
+    display: block;
+    font-size: 0.8rem;
+    color: #8892b0;
+    margin-top: 0.3rem;
+}
+
+.biometric-status {
+    display: flex;
+    align-items: center;
+    margin-top: 0.5rem;
+}
+
+.status-indicator {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    margin-right: 0.5rem;
+    background: #8892b0;
+}
+
+.status-indicator.ready {
+    background: #ffab00;
+    box-shadow: 0 0 5px #ffab00;
+}
+
+.status-indicator.processing {
+    background: #64ffda;
+    box-shadow: 0 0 5px #64ffda;
+    animation: pulse 1.5s infinite;
+}
+
+.status-indicator.success {
+    background: #4caf50;
+    box-shadow: 0 0 5px #4caf50;
+}
+
+.status-indicator.error {
+    background: #f44336;
+    box-shadow: 0 0 5px #f44336;
+}
+
+@keyframes pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.5; }
+    100% { opacity: 1; }
+}
+
+/* Botón */
+.btn-security {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(135deg, #1e3a8a, #64ffda);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-top: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-security i {
+    margin-right: 0.5rem;
+}
+
+.btn-security:hover {
+    background: linear-gradient(135deg, #64ffda, #1e3a8a);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(100, 255, 218, 0.3);
+}
+
+/* Características de seguridad */
+.security-features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+}
+
+.feature {
+    background: #112240;
+    padding: 1.5rem;
+    border-radius: 8px;
+    text-align: center;
+    transition: transform 0.3s ease;
+}
+
+.feature:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+}
+
+.feature i {
+    font-size: 2rem;
+    color: #64ffda;
+    margin-bottom: 1rem;
+}
+
+.feature h3 {
+    color: #ccd6f6;
+    margin-bottom: 0.5rem;
+    font-size: 1.2rem;
+}
+
+.feature p {
+    color: #8892b0;
+    font-size: 0.9rem;
+}
+
+/* Footer */
+.footer {
+    text-align: center;
+    padding: 1.5rem;
+    border-top: 1px solid #1e3a8a;
+    color: #8892b0;
+    font-size: 0.9rem;
+}
+
+.tech-icons {
+    margin-top: 1rem;
+}
+
+.tech-icons i {
+    font-size: 1.5rem;
+    margin: 0 0.5rem;
+    color: #64ffda;
+}
+
+/* Mensajes flash */
+.flash-messages {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 1000;
+    max-width: 300px;
+}
+
+.flash-success, .flash-error, .flash-danger, .flash-info {
+    padding: 15px;
+    margin-bottom: 1rem;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    animation: slideIn 0.3s ease forwards;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+}
+
+.flash-success {
+    background: #2e7d32;
+    color: white;
+}
+
+.flash-error, .flash-danger {
+    background: #c62828;
+    color: white;
+}
+
+.flash-info {
+    background: #0277bd;
+    color: white;
+}
+
+.flash-messages i {
+    margin-right: 0.5rem;
+}
+
+@keyframes slideIn {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .registration-panel {
+        flex-direction: column;
+    }
+    
+    .camera-feed {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 4/3;
+    }
+    
+    .security-form {
+        max-width: 100%;
+    }
+}

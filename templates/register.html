@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureCar - Registro Biométrico</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/registro.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="security-container">
+        <div class="header">
+            <div class="logo">
+                <i class="fas fa-car-alt"></i>
+                <span>SecureCar</span>
+            </div>
+            <h1>Registro Biométrico Vehicular</h1>
+            <p>Sistema de seguridad IoT para tu automóvil</p>
+        </div>
+
+        <div class="registration-panel">
+            <div class="camera-feed">
+                <video id="video" width="400" height="300" autoplay></video>
+                <canvas id="canvas" width="400" height="300" style="display:none;"></canvas>
+                <div class="camera-overlay">
+                    <div class="scan-line"></div>
+                    <div class="instructions">
+                        <i class="fas fa-user-circle"></i>
+                        <p>Coloque su rostro en el área marcada</p>
+                    </div>
+                </div>
+            </div>
+
+            <form id="registerForm" method="POST" action="{{ url_for('register') }}" class="security-form">
+                <div class="form-group">
+                    <label for="usuario">
+                        <i class="fas fa-user-shield"></i> Nombre de Usuario
+                    </label>
+                    <input type="text" id="usuario" name="usuario" required placeholder="Ej: conductor_principal">
+                </div>
+
+                <div class="form-group">
+                    <label for="contra">
+                        <i class="fas fa-key"></i> Contraseña de Seguridad
+                    </label>
+                    <input type="password" id="contra" name="contra" required placeholder="Mínimo 8 caracteres">
+                    <div class="password-strength">
+                        <span class="strength-bar"></span>
+                        <span class="strength-text">Seguridad: Baja</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <i class="fas fa-fingerprint"></i> Huella Biométrica
+                    </label>
+                    <div class="biometric-status">
+                        <div class="status-indicator"></div>
+                        <span>Esperando captura facial...</span>
+                    </div>
+                </div>
+
+                <input type="hidden" id="imageData" name="imageData">
+
+                <button type="button" onclick="captureAndSubmit()" class="btn-security">
+                    <i class="fas fa-save"></i> Registrar Perfil de Seguridad
+                </button>
+            </form>
+        </div>
+
+        <div class="security-features">
+            <div class="feature">
+                <i class="fas fa-lock"></i>
+                <h3>Bloqueo Inteligente</h3>
+                <p>Tu auto se bloquea automáticamente al alejarte</p>
+            </div>
+            <div class="feature">
+                <i class="fas fa-bell"></i>
+                <h3>Alertas en Tiempo Real</h3>
+                <p>Notificaciones inmediatas de intrusión</p>
+            </div>
+            <div class="feature">
+                <i class="fas fa-history"></i>
+                <h3>Historial de Accesos</h3>
+                <p>Registro completo de quién accede a tu vehículo</p>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Sistema de Seguridad Vehicular IoT - SecureCar © 2023</p>
+            <div class="tech-icons">
+                <i class="fas fa-microchip"></i>
+                <i class="fas fa-wifi"></i>
+                <i class="fas fa-cloud"></i>
+                <i class="fas fa-robot"></i>
+            </div>
+        </div>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                    <div class="flash-{{ category }}">
+                        <i class="fas fa-{% if category == 'success' %}check-circle{% else %}exclamation-triangle{% endif %}"></i>
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <script>
+        let stream = null;
+
+        async function startVideo() {
+            try {
+                const video = document.getElementById('video');
+                stream = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        width: 400,
+                        height: 300,
+                        facingMode: 'user'
+                    },
+                    audio: false
+                });
+                video.srcObject = stream;
+                updateBiometricStatus('ready', 'Cámara lista para captura');
+            } catch (err) {
+                console.error("Error al acceder a la cámara:", err);
+                updateBiometricStatus('error', 'Error al acceder a la cámara');
+            }
+        }
+
+        function updateBiometricStatus(status, message) {
+            const indicator = document.querySelector('.status-indicator');
+            const text = document.querySelector('.biometric-status span');
+
+            indicator.className = 'status-indicator ' + status;
+            text.textContent = message;
+        }
+
+        function evaluatePasswordStrength(password) {
+            const strengthBar = document.querySelector('.strength-bar');
+            const strengthText = document.querySelector('.strength-text');
+
+            let strength = 0;
+            if (password.length >= 8) strength += 1;
+            if (password.match(/[A-Z]/)) strength += 1;
+            if (password.match(/[0-9]/)) strength += 1;
+            if (password.match(/[^A-Za-z0-9]/)) strength += 1;
+
+            const width = strength * 25;
+            strengthBar.style.width = width + '%';
+
+            if (strength <= 1) {
+                strengthBar.style.backgroundColor = '#ff5252';
+                strengthText.textContent = 'Seguridad: Débil';
+            } else if (strength <= 2) {
+                strengthBar.style.backgroundColor = '#ffab00';
+                strengthText.textContent = 'Seguridad: Moderada';
+            } else {
+                strengthBar.style.backgroundColor = '#4caf50';
+                strengthText.textContent = 'Seguridad: Fuerte';
+            }
+        }
+
+        function captureAndSubmit() {
+    const usuario = document.getElementById('usuario').value;
+    const contra = document.getElementById('contra').value;
+
+    if (!usuario || !contra) {
+        showFlashMessage('error', 'Complete todos los campos requeridos');
+        return;
+    }
+
+    // Capturar imagen
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const context = canvas.getContext('2d');
+
+    // Dibujar la imagen del video en el canvas
+    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+    // Convertir a base64 (formato JPEG con calidad 90%)
+    const imageData = canvas.toDataURL('image/jpeg', 0.9);
+    document.getElementById('imageData').value = imageData;
+
+    // Enviar formulario
+    document.getElementById('registerForm').submit();
+}
+        function showFlashMessage(type, message) {
+            const flashContainer = document.createElement('div');
+            flashContainer.className = `flash-messages`;
+            flashContainer.innerHTML = `
+                <div class="flash-${type}">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-triangle'}"></i>
+                    ${message}
+                </div>
+            `;
+
+            document.body.appendChild(flashContainer);
+
+            setTimeout(() => {
+                flashContainer.remove();
+            }, 5000);
+        }
+
+        // Event listeners
+        document.getElementById('contra').addEventListener('input', function() {
+            evaluatePasswordStrength(this.value);
+        });
+
+        // Detener la cámara cuando se cierra la página
+        window.addEventListener('beforeunload', () => {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+            }
+        });
+
+        // Iniciar la cámara cuando se carga la página
+        window.addEventListener('DOMContentLoaded', startVideo);
+    </script>
+</body>
+</html>

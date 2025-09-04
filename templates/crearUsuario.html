@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Registrar Usuario Autorizado</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/crearUsuario.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>Registrar Usuario Autorizado</h1>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        <form method="post" action="{{ url_for('registrar_usuario_autorizado') }}">
+            <label for="nombre">Nombre Completo:</label>
+            <input type="text" id="nombre" name="nombre" required>
+
+            <label for="correo">Correo Electrónico:</label>
+            <input type="email" id="correo" name="correo" required>
+
+            <label for="telefono">Teléfono:</label>
+            <input type="text" id="telefono" name="telefono" pattern="\d{10}" title="Ingrese un número de 10 dígitos" required>
+
+            <label for="rol">Rol:</label>
+            <select id="rol" name="rol" required>
+                <option value="">Seleccione un rol</option>
+                <option value="Conductor principal">Conductor principal</option>
+                <option value="Familiar autorizado">Familiar autorizado</option>
+                <option value="Mecánico">Mecánico</option>
+                <option value="Otro">Otro</option>
+            </select>
+
+            <button type="submit">Registrar</button>
+        </form>
+    </div>
+</body>
+</html>

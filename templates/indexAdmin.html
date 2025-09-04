@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control Vehicular | Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/indexAdmin.css') }}">
+    <link rel="stylesheet" href="../static/css/indexAdmin.css">
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="brand">
+                <i class="fas fa-car-alt brand-icon"></i>
+                <span class="brand-text">AutoSecure</span>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="{{ url_for('indexAdmin') }}" class="nav-link active">
+                        <i class="fas fa-home"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ url_for('registrar_usuario_autorizado') }}" class="nav-link">
+                        <i class="fas fa-user-plus"></i>
+                        <span>Registrar Usuario</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ url_for('relee') }}" class="nav-link">
+                        <i class="material-symbols-oubolt"></i>
+                        <span>Relee</span>
+                    </a>
+                </li>
+
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="header">
+                <h1 class="page-title">Usuarios Autorizados</h1>
+                <div class="user-profile" id="userProfile">
+                    <div class="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <span id="usernameDisplay">{{ session['usuario'] if 'usuario' in session else 'Invitado' }}</span>
+                    <i class="fas fa-chevron-down dropdown-arrow"></i>
+
+                    <!-- Dropdown Menu -->
+                    <div class="user-dropdown" id="userDropdown">
+                        <div class="dropdown-header">
+                            <strong id="dropdownUsername">{{ session['usuario'] if 'usuario' in session else 'Invitado' }}</strong>
+                            <small id="dropdownEmail">Usuario registrado</small>
+                        </div>
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-user"></i>
+                            <span>Mi perfil</span>
+                        </a>
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-cog"></i>
+                            <span>Configuración</span>
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a href="{{ url_for('logout') }}" class="dropdown-item">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>Cerrar sesión</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card animate-in" style="animation-delay: 0.1s;">
+                <div class="card-header">
+                    <h2 class="card-title">Listado de Accesos</h2>
+                    <div class="search-box">
+                        <i class="fas fa-search search-icon"></i>
+                        <input type="text" class="search-input" placeholder="Buscar usuarios...">
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Nombre</th>
+                                    <th>Correo</th>
+                                    <th>Teléfono</th>
+                                    <th>Rol</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usuarios-table-body">
+                                <tr>
+                                    <td colspan="5">
+                                        <div class="loader">
+                                            <i class="fas fa-spinner fa-spin"></i> Cargando usuarios...
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const tableBody = document.getElementById('usuarios-table-body');
+            const searchInput = document.querySelector('.search-input');
+
+            const showNotification = (message, type) => {
+                const notification = document.createElement('div');
+                notification.className = `notification ${type}`;
+                notification.innerHTML = `
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+                    ${message}
+                `;
+                document.body.appendChild(notification);
+
+                setTimeout(() => {
+                    notification.style.animation = 'fadeOut 0.5s ease-out forwards';
+                    setTimeout(() => notification.remove(), 500);
+                }, 3000);
+            };
+
+            const loadUsers = async () => {
+                try {
+                    tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="5">
+                                <div class="loader">
+                                    <i class="fas fa-spinner fa-spin"></i> Cargando usuarios...
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+
+                    const response = await fetch('/api/usuarios');
+
+                    if (!response.ok) {
+                        throw new Error(`Error HTTP: ${response.status}`);
+                    }
+
+                    const usuarios = await response.json();
+
+                    // Llamada para limpiar flashes solo si la carga fue exitosa
+                    if(usuarios && usuarios.length > 0) {
+                        await fetch('/clear-flashes', { method: 'POST' });
+                    }
+
+                    renderUsers(usuarios);
+
+                } catch (error) {
+                    console.error('Error al cargar usuarios:', error);
+                    tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="5" class="error-state">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <p>Error al cargar los usuarios</p>
+                                <button onclick="location.reload()" class="btn-retry">
+                                    <i class="fas fa-sync-alt"></i> Reintentar
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                }
+            };
+
+            const renderUsers = (usuarios) => {
+                if (usuarios.length === 0) {
+                    tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="5" class="empty-state">
+                                <i class="fas fa-users-slash"></i>
+                                <h3>No hay usuarios registrados</h3>
+                                <a href="{{ url_for('registrar_usuario_autorizado') }}" class="btn btn-primary">
+                                    <i class="fas fa-user-plus"></i> Registrar Usuario
+                                </a>
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                tableBody.innerHTML = usuarios.map(usuario => `
+                    <tr class="animate-in" style="animation-delay: ${usuario.id * 0.05}s;" data-id="${usuario.id}">
+                        <td>${usuario.nombre}</td>
+                        <td>${usuario.correo}</td>
+                        <td>${usuario.telefono || 'N/A'}</td>
+                        <td>
+                            <span class="badge ${getBadgeClass(usuario.rol)}">
+                                ${usuario.rol}
+                            </span>
+                        </td>
+                        <td>
+                            <button class="btn btn-outline btn-sm" onclick="editUser(${usuario.id})">
+                                <i class="fas fa-edit"></i> Editar
+                            </button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteUser(${usuario.id})">
+                                <i class="fas fa-trash-alt"></i> Eliminar
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+            };
+
+            const getBadgeClass = (rol) => {
+                const roles = {
+                    'Administrador': 'badge-admin',
+                    'Conductor': 'badge-driver',
+                    'Técnico': 'badge-tech'
+                };
+                return roles[rol] || 'badge-admin';
+            };
+
+            window.deleteUser = async (id) => {
+                if (!confirm('¿Estás seguro de eliminar este usuario permanentemente?')) {
+                    return;
+                }
+
+                try {
+                    const response = await fetch(`/api/usuarios/${id}`, {
+                        method: 'DELETE'
+                    });
+
+                    if (!response.ok) {
+                        throw new Error('Error al eliminar usuario');
+                    }
+
+                    showNotification('Usuario eliminado correctamente', 'success');
+                    loadUsers();
+
+                } catch (error) {
+                    console.error('Error al eliminar:', error);
+                    showNotification('Error al eliminar usuario', 'error');
+                }
+            };
+
+            window.editUser = (id) => {
+                window.location.href = `/editarUsuario/${id}`;
+            };
+
+            searchInput.addEventListener('input', (e) => {
+                const term = e.target.value.toLowerCase();
+                document.querySelectorAll('#usuarios-table-body tr').forEach(row => {
+                    if (row.textContent.toLowerCase().includes(term)) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            });
+
+            loadUsers();
+
+            document.getElementById('userProfile').addEventListener('click', function(e) {
+                e.stopPropagation();
+                document.getElementById('userDropdown').classList.toggle('active');
+            });
+
+            document.addEventListener('click', function() {
+                document.getElementById('userDropdown').classList.remove('active');
+            });
+
+            fetch('/api/current-user')
+                .then(response => {
+                    if (!response.ok) throw new Error('Error en la respuesta');
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.success && data.username) {
+                        document.getElementById('usernameDisplay').textContent = data.username;
+                        document.getElementById('dropdownUsername').textContent = data.username;
+                        document.getElementById('userProfile').style.display = 'flex';
+                    } else {
+                        document.getElementById('userProfile').style.display = 'none';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error al obtener usuario:', error);
+                    document.getElementById('userProfile').style.display = 'none';
+                });
+        });
+
+        document.getElementById('userProfile').addEventListener('click', function (event) {
+            const dropdown = document.getElementById('userDropdown');
+            dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+            event.stopPropagation();
+        });
+
+        document.addEventListener('click', function () {
+            const dropdown = document.getElementById('userDropdown');
+            dropdown.style.display = 'none';
+        });
+    </script>
+</body>
+</html>
