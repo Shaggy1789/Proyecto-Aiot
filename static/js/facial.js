@@ -44,10 +44,13 @@ const facial = {
             });
         
         // Configurar botón de cancelar
-        document.getElementById(modalId.replace('facial', 'cancelFacial')).onclick = () => {
-            this.closeCamera();
-            this.modal.style.display = 'none';
-        };
+        const cancelButton = document.getElementById(modalId.replace('facial', 'cancelFacial'));
+        if (cancelButton) {
+            cancelButton.onclick = () => {
+                this.closeCamera();
+                this.modal.style.display = 'none';
+            };
+        }
         
         // Configurar botón de captura
         this.captureBtn.onclick = () => {
@@ -83,7 +86,7 @@ const facial = {
                         this.modal.style.display = 'none';
                         alert(response.message);
                         if (this.mode === 'login') {
-                            window.location.href = 'dashboard.html';
+                            window.location.href = '/indexAdmin';
                         }
                     }, 1000);
                 } else {

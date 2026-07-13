@@ -275,17 +275,18 @@
                     return response.json();
                 })
                 .then(data => {
-                    if (data.success && data.username) {
-                        document.getElementById('usernameDisplay').textContent = data.username;
-                        document.getElementById('dropdownUsername').textContent = data.username;
-                        document.getElementById('userProfile').style.display = 'flex';
-                    } else {
-                        document.getElementById('userProfile').style.display = 'none';
-                    }
+                    const username = data && data.username ? data.username : '';
+                    document.getElementById('usernameDisplay').textContent = username || 'Perfil vacío';
+                    document.getElementById('dropdownUsername').textContent = username || 'Perfil vacío';
+                    document.getElementById('dropdownEmail').textContent = data && data.authenticated ? 'Usuario registrado' : '';
+                    document.getElementById('userProfile').style.display = 'flex';
                 })
                 .catch(error => {
                     console.error('Error al obtener usuario:', error);
-                    document.getElementById('userProfile').style.display = 'none';
+                    document.getElementById('usernameDisplay').textContent = 'Perfil vacío';
+                    document.getElementById('dropdownUsername').textContent = 'Perfil vacío';
+                    document.getElementById('dropdownEmail').textContent = '';
+                    document.getElementById('userProfile').style.display = 'flex';
                 });
         });
 
