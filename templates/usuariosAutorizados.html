@@ -54,7 +54,7 @@
                                 <td>{{ usuario.correo }}</td>
                                 <td>{{ usuario.telefono }}</td>
                                 <td>{{ usuario.rol }}</td>
-                                <td>{{ usuario.fecha_formateada }}</td>
+                                <td>{{ usuario.fecha_formateada or 'N/A' }}</td>
                                 <td>
                                     <div class="btn-group" role="group">
                                         <a href="{{ url_for('detalle_usuario', id=usuario.id) }}"

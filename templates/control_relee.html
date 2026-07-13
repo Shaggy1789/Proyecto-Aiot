@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Control de Relé Bluetooth</title>
+    <title>Control de Relé WiFi</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/indexAdmin.css') }}">
 </head>
 <body>
     <div class="container">
         <div class="control-panel">
-            <h2 class="text-center mb-4">Control de Relé Bluetooth</h2>
+            <h2 class="text-center mb-4">Control de Relé WiFi</h2>
             
             <div class="device-info">
                 <h5>Información del Dispositivo</h5>
@@ -24,10 +24,10 @@
 
             <div class="text-center mb-4">
                 <button id="btn-connect" class="btn btn-primary btn-control">
-                    Conectar
+                    Verificar conexión
                 </button>
                 <button id="btn-disconnect" class="btn btn-secondary btn-control" disabled>
-                    Desconectar
+                    Resetear estado
                 </button>
             </div>
 
@@ -85,26 +85,19 @@
                 connectionStatus.className = 'connection-status alert alert-info';
                 connectionStatus.textContent = 'Conectando...';
 
-                // Verificar conexión REAL con el backend
-                const response = await fetch('/verify-bt-connection', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({ mac: config.deviceMac })
-                });
+                const response = await fetch('/api/wifi-status');
 
                 if (!response.ok) {
-                    throw new Error('Error al conectar con el dispositivo');
+                    throw new Error('Error al verificar la conexión');
                 }
 
                 const result = await response.json();
                 if (!result.connected) {
-                    throw new Error(result.message || 'Error en la conexión Bluetooth');
+                    throw new Error(result.message || 'El ESP32 no responde');
                 }
 
                 connectionStatus.className = 'connection-status alert alert-success';
-                connectionStatus.textContent = 'Conectado correctamente';
+                connectionStatus.textContent = 'ESP32 conectado correctamente';
 
                 btnConnect.disabled = true;
                 btnDisconnect.disabled = false;
@@ -134,8 +127,13 @@
                 activeButton.disabled = true;
                 activeButton.innerHTML = '<span class="spinner-border spinner-border-sm" role="status"></span> Procesando...';
 
-                const response = await fetch(`/control-rele/${state}`, {
-                    signal: AbortSignal.timeout(8000) // Timeout aumentado a 8 segundos
+                const response = await fetch('/api/control-rele', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ estado: state }),
+                    signal: AbortSignal.timeout(8000)
                 });
 
                 if (!response.ok) {
